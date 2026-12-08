@@ -13,11 +13,16 @@ export interface GroupedButton {
 }
 
 let renderersMap: Record<ComponentName, ComponentType<{ props: Props }>> | null = null;
-let buttonGroupComponent: ComponentType<{ buttons: readonly GroupedButton[] }> | null = null;
+interface ButtonGroupProps {
+  buttons: readonly GroupedButton[];
+  justify?: "space-between";
+}
+
+let buttonGroupComponent: ComponentType<ButtonGroupProps> | null = null;
 
 export function registerRenderers(
   map: Record<ComponentName, ComponentType<{ props: Props }>>,
-  buttonGroup: ComponentType<{ buttons: readonly GroupedButton[] }>,
+  buttonGroup: ComponentType<ButtonGroupProps>,
 ): void {
   renderersMap = map;
   buttonGroupComponent = buttonGroup;
@@ -92,9 +97,11 @@ export function isButtonLike(node: UiNode): boolean {
 export function RenderNodes({
   nodes,
   isolate = false,
+  justify,
 }: {
   nodes: readonly UiNode[];
   isolate?: boolean;
+  justify?: ButtonGroupProps["justify"];
 }): ReactNode {
   const seen = new Set<string>();
   const out: ReactNode[] = [];
@@ -118,7 +125,7 @@ export function RenderNodes({
     } else if (run === null) {
       const buttons: GroupedButton[] = [{ key, props: node.props, element }];
       run = buttons;
-      out.push(<Group key={`buttons:${key}`} buttons={buttons} />);
+      out.push(<Group key={`buttons:${key}`} buttons={buttons} justify={justify} />);
     } else {
       run.push({ key, props: node.props, element });
     }

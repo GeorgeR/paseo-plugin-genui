@@ -71,8 +71,8 @@ export const COMPONENTS = {
   },
   Row: {
     group: "Layout",
-    params: [children],
-    summary: "equal-width, wraps",
+    params: [children, { name: "justify", kind: "enum", optional: true, values: ["space-between"] }],
+    summary: "equal-width by default; space-between distributes children at their natural widths and wraps",
   },
   Stack: {
     group: "Layout",

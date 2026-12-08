@@ -897,9 +897,15 @@ export function Button({ props }: { props: Props }) {
   );
 }
 
-export function ButtonGroup({ buttons }: { buttons: readonly GroupedButton[] }) {
+export function ButtonGroup({
+  buttons,
+  justify,
+}: {
+  buttons: readonly GroupedButton[];
+  justify?: "space-between";
+}) {
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: justify }}>
       {buttons.map((b) => (
         <React.Fragment key={b.key}>{b.element}</React.Fragment>
       ))}

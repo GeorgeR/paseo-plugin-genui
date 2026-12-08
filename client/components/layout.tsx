@@ -46,19 +46,27 @@ export function Card({ props }: { props: Props }) {
 export function Row({ props }: { props: Props }) {
   const { compact } = useUiRuntime();
   const children = nodes(props.children);
+  const justify = props.justify === "space-between" ? props.justify : undefined;
   // Equal columns suit content; a row of buttons reads as one group instead.
-  if (children.length > 0 && children.every(isButtonLike)) return <RenderNodes nodes={children} />;
+  if (children.length > 0 && children.every(isButtonLike)) {
+    return <RenderNodes nodes={children} justify={justify} />;
+  }
+  const stacked = compact && !justify;
   return (
     <View
       style={{
-        flexDirection: compact ? "column" : "row",
+        flexDirection: stacked ? "column" : "row",
         flexWrap: "wrap",
         gap: compact ? 8 : 12,
-        alignItems: "stretch",
+        alignItems: justify ? "center" : "stretch",
+        justifyContent: justify,
       }}
     >
       {children.map((child, idx) => (
-        <View key={`${child.key}:${idx}`} style={compact ? { width: "100%" } : { flex: 1, minWidth: 160 }}>
+        <View
+          key={`${child.key}:${idx}`}
+          style={justify ? { maxWidth: "100%" } : stacked ? { width: "100%" } : { flex: 1, minWidth: 160 }}
+        >
           <RenderNode node={child} />
         </View>
       ))}

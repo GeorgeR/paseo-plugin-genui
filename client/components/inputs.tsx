@@ -396,15 +396,28 @@ export function Select({ props }: { props: Props }) {
 }
 
 export function Checkbox({ props }: { props: Props }) {
-  const { run } = useUiRuntime();
+  const { platform, run } = useUiRuntime();
   const checked = props.checked === true;
   const actions = list(props.action).filter(isAction);
+  const toggle = () => void run(actions);
+  // React Native Web's Pressable handles Space only for buttons.
+  const webKeys = platform === "web"
+    ? {
+        onKeyDown(event: { key: string; repeat: boolean; preventDefault(): void }) {
+          if (event.key !== " ") return;
+          event.preventDefault();
+          if (!event.repeat) toggle();
+        },
+      }
+    : undefined;
   return (
     <Pressable
+      {...webKeys}
       accessibilityRole="checkbox"
       accessibilityLabel={text(props.label)}
       accessibilityState={{ checked }}
-      onPress={() => void run(actions)}
+      aria-checked={platform === "web" ? checked : undefined}
+      onPress={toggle}
       style={{ alignSelf: "flex-start", justifyContent: "center", minHeight: 44, minWidth: 24 }}
     >
       <CheckBox checked={checked} />

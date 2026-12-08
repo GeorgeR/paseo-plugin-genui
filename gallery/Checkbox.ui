@@ -1,0 +1,5 @@
+$selected = false
+Card("Include a spare key", [
+  Checkbox($selected, Set($selected, !$selected), "Include a spare key"),
+  Button("Clear selection", Set($selected, false))
+])

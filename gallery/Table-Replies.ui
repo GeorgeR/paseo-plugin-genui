@@ -1,0 +1,24 @@
+rows = [
+  [1, "Check the courtyard sign."],
+  [2, "Move the reading bench."],
+  [3, "Choose a colour for the gate."],
+  [4, "Approve the lantern layout.", "Approve", "Approved"]
+]
+$answers = ["", null, "", null]
+$editing = 3
+$draft = "Use the same blue as the shed."
+answer = n => $editing == n ? $draft : $answers[n - 1]
+save = (n, value) => rows.map(row => row[0] == n ? value : answer(row[0]))
+toggle = n => [Set($answers, save(n, answer(n) == null ? "" : null)), Set($editing, 0)]
+edit = n => [Set($answers, save(n, answer(n))), Set($draft, answer(n)), Set($editing, $editing == n ? 0 : n)]
+controls = row => Row([
+  row[2] ? Button(row[2], toggle(row[0]), pressed: answer(row[0]) == null) : Checkbox(answer(row[0]) == null, toggle(row[0]), "Do item " + row[0] + " – " + row[1]),
+  Button(($editing == row[0] ? "Close reply for item " : "Edit reply for item ") + row[0], edit(row[0]), icon: "ellipsis", iconOnly: true)
+], justify: "space-between")
+replyFor = row => answer(row[0]) == null ? (row[3] ?? "do it") : answer(row[0]).trim().split("\n").map(line => line.trim()).filter(line => line != "").join(" ")
+message = rows.filter(row => replyFor(row) != "").map(row => row[0] + " - " + replyFor(row)).join("\n")
+Card("Next", [
+  Table(["Obligation", "Response"], rows.map(row => [row[0] + ". " + row[1], controls(row)]), rowDetails: rows.map(row => $editing == row[0] ? TextArea($draft, label: "Reply to item " + row[0]) : null)),
+  message ? Code(message) : null,
+  message ? Button("Submit replies", Send(message), variant: "primary") : null
+])

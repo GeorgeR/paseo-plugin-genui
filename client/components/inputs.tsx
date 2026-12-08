@@ -589,6 +589,7 @@ export function TextArea({ props }: { props: Props }) {
       <FieldLabel label={label} />
       <TextInput
         multiline
+        accessibilityLabel={label ?? undefined}
         numberOfLines={3}
         value={text(binding.value)}
         onChangeText={(next) => setValue(binding.name, next)}

@@ -333,9 +333,11 @@ export const COMPONENTS = {
         values: ["primary", "secondary", "destructive"],
       },
       { name: "icon", kind: "string", optional: true },
+      { name: "pressed", kind: "boolean", optional: true },
+      { name: "iconOnly", kind: "boolean", optional: true },
     ],
     summary:
-      "no action sends its label as the user's reply; primary for the one main action, destructive for deleting or discarding; icon: lucide name",
+      "no action sends its label as the user's reply; icon: lucide name; pressed: controlled toggle state; iconOnly requires an icon and uses the nonblank label as its accessible name",
   },
   Form: {
     group: "Inputs",

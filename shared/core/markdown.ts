@@ -227,7 +227,9 @@ function inline(value: Value | undefined): string {
 
 /** A Button as an option: its label, `⚠ `-marked when destructive; icons have no text form. */
 function buttonLabel(node: UiNode): string {
-  return `${node.props.variant === "destructive" ? "⚠ " : ""}${inline(node.props.label)}`;
+  const { label, variant, pressed } = node.props;
+  const marker = typeof pressed === "boolean" ? (pressed ? "[x] " : "[ ] ") : "";
+  return `${variant === "destructive" ? "⚠ " : ""}${marker}${inline(label)}`;
 }
 
 /** A GFM table cell: one line, `|` escaped. */

@@ -865,9 +865,11 @@ export function EditableTable({ props }: { props: Props }) {
 }
 
 export function Button({ props }: { props: Props }) {
-  const { theme, run, queued } = useUiRuntime();
+  const { theme, run, queued, platform } = useUiRuntime();
   const label = text(props.label);
   const variant = text(props.variant) || "secondary";
+  const pressed = typeof props.pressed === "boolean" ? props.pressed : undefined;
+  const iconOnly = props.iconOnly === true;
   const rawIcon = optionalText(props.icon);
   const iconName = rawIcon ? resolveIconName(rawIcon) ?? rawIcon : null;
   const actions: Action[] = Array.isArray(props.action)
@@ -878,6 +880,7 @@ export function Button({ props }: { props: Props }) {
   // A button whose actions only queue shows as pressed while its text is in the reply.
   const queueTexts = actions.flatMap((action) => (action.type === "queue" ? [action.text] : []));
   const isQueued = queueTexts.length > 0 && queueTexts.every((t) => queued(`queue:${t}`) !== null);
+  const active = pressed ?? isQueued;
 
   const bg =
     variant === "primary"
@@ -892,24 +895,31 @@ export function Button({ props }: { props: Props }) {
 
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: isQueued }}
+      accessibilityRole={pressed !== undefined && platform !== "web" ? "togglebutton" : "button"}
+      accessibilityLabel={iconOnly ? label : undefined}
+      accessibilityState={pressed === undefined ? { selected: isQueued } : platform !== "web" ? { checked: pressed } : undefined}
+      aria-pressed={platform === "web" ? pressed : undefined}
       onPress={() => void run(actions)}
       style={{
         alignSelf: "flex-start",
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
-        paddingHorizontal: 12,
+        justifyContent: "center",
+        minWidth: iconOnly ? 36 : undefined,
+        minHeight: iconOnly ? 36 : undefined,
+        paddingHorizontal: iconOnly ? 8 : 12,
         paddingVertical: 7,
         borderRadius: 8,
         backgroundColor: bg,
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: variant === "secondary" ? theme.colors.border : bg,
+        borderColor: variant === "secondary"
+          ? pressed ? theme.colors.accent : theme.colors.border
+          : bg,
       }}
     >
-      {isQueued ? <Icon name="Check" size={14} color={fg} /> : iconName ? <Icon name={iconName} size={14} color={fg} /> : null}
-      <Text style={{ color: fg, fontSize: 12.5, fontWeight: "600" }}>{label}</Text>
+      {active && !iconOnly ? <Icon name="Check" size={14} color={fg} /> : iconName ? <Icon name={iconName} size={14} color={fg} /> : null}
+      {iconOnly ? null : <Text style={{ color: fg, fontSize: 12.5, fontWeight: "600" }}>{label}</Text>}
     </Pressable>
   );
 }

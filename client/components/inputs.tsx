@@ -905,6 +905,8 @@ export function Button({ props }: { props: Props }) {
     variant === "primary" || variant === "destructive"
       ? theme.colors.accentForeground
       : theme.colors.foreground;
+  const border = variant === "secondary" ? theme.colors.border : bg;
+  const activeBorder = variant === "secondary" ? theme.colors.accent : fg;
 
   return (
     <Pressable
@@ -926,9 +928,7 @@ export function Button({ props }: { props: Props }) {
         borderRadius: 8,
         backgroundColor: bg,
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: variant === "secondary"
-          ? pressed ? theme.colors.accent : theme.colors.border
-          : bg,
+        borderColor: pressed ? activeBorder : border,
       }}
     >
       {active && !iconOnly ? <Icon name="Check" size={14} color={fg} /> : iconName ? <Icon name={iconName} size={14} color={fg} /> : null}

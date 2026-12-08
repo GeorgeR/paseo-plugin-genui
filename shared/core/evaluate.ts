@@ -465,7 +465,10 @@ const Interpreter = defineClass(
         if (type === "Checkbox" && !String(props.label).trim()) {
           throw new RuntimeError(call.pos, "Checkbox requires a nonblank label");
         }
-        if (type === "Button" && props.iconOnly === true && !(String(props.label).trim() && props.icon && String(props.icon).trim())) {
+        if (
+          type === "Button" && props.iconOnly === true &&
+          (!String(props.label).trim() || typeof props.icon !== "string" || !props.icon.trim())
+        ) {
           throw new RuntimeError(call.pos, "An icon-only Button requires a nonblank label and icon");
         }
         return this.node(type, key, type === "Snippet" ? this.snippet(props) : props, call.pos);

@@ -45,7 +45,11 @@ export function Table({ props }: { props: Props }) {
 
   return (
     <InTableContext.Provider value={true}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={!compact}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={!compact}
+        contentContainerStyle={{ minWidth: "100%" }}
+      >
         <View
           style={{
             borderRadius: 8,

@@ -40,6 +40,7 @@ export function Table({ props }: { props: Props }) {
     return rec ? text(rec.label ?? rec.key) : text(col);
   });
   const rows = list(props.rows);
+  const rowDetails = list(props.rowDetails);
   const feedback = useItemFeedback(`table:${propsKey(props.rows)}`, { comments: props.comments === true, editable: false });
 
   return (
@@ -82,6 +83,7 @@ export function Table({ props }: { props: Props }) {
                 : [row];
             const first = isNode(cells[0]) ? "" : text(cells[0]);
             const controls = feedback.controls(rIdx, `row ${rIdx + 1}${first ? ` (${first})` : ""}`, {});
+            const detail = rowDetails[rIdx];
             return (
               <View
                 key={rIdx}
@@ -109,6 +111,11 @@ export function Table({ props }: { props: Props }) {
                   );
                 })}
               </View>
+              {isNode(detail) ? (
+                <View style={{ paddingHorizontal: 10, paddingBottom: 8 }}>
+                  <RenderNode node={detail} />
+                </View>
+              ) : null}
               {controls ? <View style={{ paddingHorizontal: 10, paddingBottom: 8 }}>{controls}</View> : null}
               </View>
             );

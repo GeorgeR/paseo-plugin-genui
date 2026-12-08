@@ -474,8 +474,13 @@ function block(node: UiNode): string {
       // Text clients can't load workspace files: name the image and where it is.
       return `🖼 ${alt === "" ? src : `${alt} (${src})`}`;
     }
-    case "Table":
-      return table(list(props.columns), list(props.rows));
+    case "Table": {
+      const details = list(props.rowDetails);
+      return table(list(props.columns), list(props.rows).flatMap((row, index) => {
+        const detail = details[index];
+        return hasKind(detail, "node") ? [row, [detail]] : [row];
+      }));
+    }
     case "Chart": {
       const unit = inline(props.unit).trim();
       const withUnit = (name: string) => (unit === "" ? name : `${name} (${unit})`);

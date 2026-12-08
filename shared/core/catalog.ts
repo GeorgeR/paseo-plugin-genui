@@ -153,8 +153,9 @@ export const COMPONENTS = {
       { name: "columns", kind: "list" },
       { name: "rows", kind: "list" },
       comments,
+      { name: "rowDetails", kind: "list", optional: true },
     ],
-    summary: "rows: lists of values or components",
+    summary: "rows: lists of values or components; rowDetails: one component or null per row, rendered across all columns",
   },
   Chart: {
     group: "Data",

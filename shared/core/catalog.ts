@@ -274,6 +274,15 @@ export const COMPONENTS = {
     params: [{ name: "value", kind: "binding", holds: "list" }, { name: "options", kind: "list" }, label],
     summary: "multi-select, state []",
   },
+  Checkbox: {
+    group: "Inputs",
+    params: [
+      { name: "checked", kind: "boolean" },
+      { name: "action", kind: "actions" },
+      { name: "label", kind: "string" },
+    ],
+    summary: "controlled checkbox; label is its required accessible name and is visually hidden",
+  },
   ListEditor: {
     group: "Inputs",
     params: [

@@ -395,6 +395,23 @@ export function Select({ props }: { props: Props }) {
   return <Choice props={props} />;
 }
 
+export function Checkbox({ props }: { props: Props }) {
+  const { run } = useUiRuntime();
+  const checked = props.checked === true;
+  const actions = list(props.action).filter(isAction);
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={text(props.label)}
+      accessibilityState={{ checked }}
+      onPress={() => void run(actions)}
+      style={{ alignSelf: "flex-start", justifyContent: "center", minHeight: 44, minWidth: 24 }}
+    >
+      <CheckBox checked={checked} />
+    </Pressable>
+  );
+}
+
 export function Checklist({ props }: { props: Props }) {
   const { theme, setValue } = useUiRuntime();
   const binding = isBinding(props.value) ? props.value : null;

@@ -48,6 +48,7 @@ import { Diagram } from "./components/diagram";
 import {
   Button,
   ButtonGroup,
+  Checkbox,
   Checklist,
   Choice,
   DateInput,
@@ -128,6 +129,7 @@ export const RENDERERS = {
   Choice,
   Radio,
   Select,
+  Checkbox,
   Checklist,
   ListEditor,
   Input,

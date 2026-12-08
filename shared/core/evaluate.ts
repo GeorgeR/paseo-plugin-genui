@@ -462,6 +462,9 @@ const Interpreter = defineClass(
           const value = this.param(param, arg, scope, `${call.name} ${param.name}`, key);
           if (value !== undefined) props[param.name] = value;
         });
+        if (type === "Checkbox" && !String(props.label).trim()) {
+          throw new RuntimeError(call.pos, "Checkbox requires a nonblank label");
+        }
         return this.node(type, key, type === "Snippet" ? this.snippet(props) : props, call.pos);
       } catch (error) {
         if (!(error instanceof RuntimeError)) throw error;

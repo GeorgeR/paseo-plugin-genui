@@ -601,6 +601,8 @@ function block(node: UiNode): string {
       const { label, value } = field(node);
       return labelled(label, value === true ? "on" : "off");
     }
+    case "Checkbox":
+      return `[${props.checked === true ? "x" : " "}] ${inline(props.label)}`;
     case "Choice":
     case "Select": {
       const { label, value } = field(node);

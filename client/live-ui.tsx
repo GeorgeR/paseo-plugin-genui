@@ -1,7 +1,7 @@
+import { Markdown } from "@getpaseo/plugin/client/ui";
 import type { PluginTheme } from "@getpaseo/plugin";
 import { openExternalUrl, usePaseo, type PluginTimelineItemProps } from "@getpaseo/plugin/client";
 import { Icon, copyText, useRevealedText, useToast } from "@getpaseo/plugin/client/react-native";
-import { Markdown } from "@getpaseo/plugin/client/ui";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
@@ -20,6 +20,7 @@ import { composeReply } from "../shared/logic/reply";
 import { RenderNodes } from "./render";
 import { clearQueue, queueOf, setQueued as setQueuedFor, useReplyQueue } from "./reply-queue";
 import { UiRuntimeContext, type UiRuntime } from "./runtime";
+import { TimelineTail } from "./timeline-tail";
 import { canRenderWebIframe, mountSandboxedAppIframe, openWorkspaceFile, readStorage, writeStorage } from "./web";
 
 function readStoredValues(storageKey: string): Record<string, Value> {
@@ -539,16 +540,15 @@ export function TimelineBlockItem({
   );
 }
 
-export function TimelineTextItem({
-  item,
-  theme,
-  layout,
-}: PluginTimelineItemProps<GenUiTextData>) {
+export function TimelineTextItem(props: PluginTimelineItemProps<GenUiTextData>) {
+  const { item } = props;
   const revealed = useRevealedText(item.data.text, item.data.phase ?? "complete");
   // Paseo's own renderer and testID give this text the host's links, selection and copy, and plugin styles such as Chat Polish.
   return (
     <View testID="assistant-message">
-      <Markdown>{revealed}</Markdown>
+      {item.data.trailingMessageId
+        ? <TimelineTail {...props} text={revealed} messageId={item.data.trailingMessageId} />
+        : <Markdown>{revealed}</Markdown>}
     </View>
   );
 }

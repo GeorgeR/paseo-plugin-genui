@@ -246,6 +246,7 @@ export type GenUiBlockData = z.infer<typeof genuiBlockDataSchema>;
 
 export const genuiTextDataSchema = z.object({
   text: z.string(),
+  trailingMessageId: z.string().optional(),
   phase: z.enum(["streaming", "complete"]).optional(),
 });
 

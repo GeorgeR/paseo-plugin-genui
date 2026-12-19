@@ -54,7 +54,7 @@ export function splitTimelineMessage(
   if (!segments.some((segment) => segment.kind === "fence")) return undefined;
 
   const items: PluginTimelineItem[] = [];
-  segments.forEach((segment) => {
+  segments.forEach((segment, index) => {
     if (segment.kind === "fence") {
       items.push({
         type: "plugin",
@@ -73,7 +73,13 @@ export function splitTimelineMessage(
         type: "plugin",
         kind: GENUI_TEXT_KIND,
         version: 1,
-        data: { text: segment.text, phase },
+        data: {
+          text: segment.text,
+          phase,
+          ...(phase === "complete" && messageId && index === segments.length - 1
+            ? { trailingMessageId: messageId }
+            : {}),
+        },
       });
     }
   });

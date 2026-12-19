@@ -184,6 +184,20 @@ describe("paseo-plugin-genui core, instructions, and gallery", () => {
     expect(streamCompile.program).not.toBeNull();
   });
 
+  it("identifies only the completed trailing prose as an extension of its source reply", () => {
+    const text = 'Before\n~~~ui\nCard("Contract review", [Text("Review")])\n~~~\n\nNext table';
+    const parts = (phase: "streaming" | "complete", id?: string) =>
+      splitTimelineMessage(text, phase, id)?.items.map((item) => item.data);
+    expect(parts("complete", "reply-1")).toEqual([
+      { text: "Before", phase: "complete" },
+      { language: "ui", code: 'Card("Contract review", [Text("Review")])',
+        complete: true, fenceIndex: 0, messageId: "reply-1" },
+      { text: "Next table", phase: "complete", trailingMessageId: "reply-1" },
+    ]);
+    expect(parts("streaming", "reply-1")?.at(-1)).toEqual({ text: "Next table", phase: "streaming" });
+    expect(parts("complete")?.at(-1)).toEqual({ text: "Next table", phase: "complete" });
+  });
+
   it("renders replies containing ui and app blocks to plain markdown", async () => {
     const reply = [
       "Summary sentence.",

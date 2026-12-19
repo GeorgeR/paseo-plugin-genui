@@ -8,7 +8,7 @@ import { asRecord, finiteNumber, list, optionalText, text, type Props } from "..
 import { useGeocodePlace, useImageSearch, useMapTileLoader } from "../loaders";
 import { ErrorLine } from "../node-renderer";
 import { useUiRuntime, type ImageUrl } from "../runtime";
-import { LoadedImageView } from "./content";
+import { ImageStack, LoadedImageView } from "./content";
 import { ImageLightbox } from "./image-lightbox";
 
 export function ImageSearch({ props }: { props: Props }) {
@@ -125,6 +125,10 @@ export function Gallery({ props }: { props: Props }) {
     }
     return { src: undefined, query: undefined, caption: null };
   });
+
+  if (compact && items.every((item) => item.src && !item.query)) {
+    return <ImageStack images={items.map(({ src, caption }) => ({ src: src!, alt: caption }))} />;
+  }
 
   const rows: (typeof items)[] = [];
   for (let i = 0; i < items.length; i += cols) rows.push(items.slice(i, i + cols));

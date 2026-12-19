@@ -9,7 +9,7 @@ import { resolveIconName } from "../../shared/logic/icons";
 import { entityKind, imageRef, inlineFacts, sourceLinks } from "../../shared/logic/references-model";
 import { finiteNumber, isNode, list, optionalText, text, tone, type Props } from "../../shared/logic/values";
 import { InlineMarkdown, MarkdownText } from "../markdown";
-import { ErrorLine, RenderNode } from "../node-renderer";
+import { ErrorLine, RenderNode, RenderNodes } from "../node-renderer";
 import { InTableContext, propsKey, toneColor, toneMutedColor, useUiRuntime, type ImageUrl } from "../runtime";
 import { useItemFeedback } from "./feedback";
 
@@ -299,14 +299,14 @@ export function LoadedImageView({
     );
   }
 
-  const picture = (frameHeight: number) => (
+  const picture = (
     <RNImage
       source={{ uri: state.url }}
       accessibilityLabel={alt ?? src}
       resizeMode="contain"
       style={{
         width: "100%",
-        height: frameHeight,
+        height,
         borderRadius: 8,
         backgroundColor: theme.colors.surface2,
       }}
@@ -317,15 +317,26 @@ export function LoadedImageView({
     <View style={{ gap: 4 }}>
       {zoomable ? (
         <Pressable accessibilityRole="imagebutton" accessibilityLabel={`View ${alt ?? src} full size`} onPress={() => setZoomed(true)}>
-          {picture(height)}
+          {picture}
         </Pressable>
       ) : (
-        picture(height)
+        picture
       )}
       {alt ? (
         <RNText style={{ color: theme.colors.foregroundMuted, fontSize: 11.5 }}>{alt}</RNText>
       ) : null}
       {zoomed ? <ImageLightbox uri={state.url} title={alt ?? src} onClose={() => setZoomed(false)} /> : null}
+    </View>
+  );
+}
+
+// Give each compact preview its own error boundary and full-size viewer.
+export function ImageStack({ images }: { images: readonly { src: string; alt: string | null }[] }) {
+  return (
+    <View style={{ gap: 10 }}>
+      <RenderNodes isolate nodes={images.map(({ src, alt }) => ({
+        kind: "node", type: "Image", key: src, props: { src, alt },
+      }))} />
     </View>
   );
 }

@@ -36,7 +36,7 @@ export function Card({ props }: { props: Props }) {
           </Text>
         ) : null}
         <View style={{ gap: compact ? 8 : 10 }}>
-          <RenderNodes nodes={children} />
+          <RenderNodes nodes={children} isolate />
         </View>
       </View>
     </CardDepthContext.Provider>

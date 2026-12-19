@@ -25,7 +25,7 @@ import { optionalText, type Props } from "../../shared/logic/values";
 import { useProjectRpc } from "../loaders";
 import { ErrorLine } from "../node-renderer";
 import { useUiRuntime } from "../runtime";
-import { LoadedImageView } from "./content";
+import { ImageStack, LoadedImageView } from "./content";
 import { Diff } from "./data";
 
 const CHANGES_ROWS = 50;
@@ -511,9 +511,10 @@ export function Compare({ props }: { props: Props }) {
   const parsed = useMemo(() => readCompare(props.images), [props.images]);
   if (!parsed.ok) return <ErrorLine message={parsed.error} />;
   const { images } = parsed;
+  if (compact) return <ImageStack images={images.map(({ src, label }) => ({ src, alt: label }))} />;
 
   return (
-    <View style={{ flexDirection: compact ? "column" : "row", gap: 10 }}>
+    <View style={{ flexDirection: "row", gap: 10 }}>
       {images.map((img, idx) => (
         <View
           key={idx}

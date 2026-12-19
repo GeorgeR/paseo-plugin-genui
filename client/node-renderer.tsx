@@ -165,7 +165,7 @@ const NodeBoundaryBase = defineClass(
       return this.state.error === null ? (
         this.props.children
       ) : (
-        <ErrorLine message={this.state.error} />
+        <ErrorLine message={`${this.props.node.type}: ${this.state.error}`} />
       );
     },
   },

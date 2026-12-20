@@ -9,9 +9,9 @@ type Registry = {
 };
 
 // Trusted Paseo bundles share this optional, versioned slot. It is scoped to the reply's host.
-const key = Symbol.for("paseo.genui.timeline-tail.v1");
-const app = globalThis as typeof globalThis & { [key]?: Registry };
-const registry = app[key] ??= { renderers: new Map(), listeners: new Set() };
+const timelineTailKey = Symbol.for("paseo.genui.timeline-tail.v1");
+const app = globalThis as typeof globalThis & { [timelineTailKey]?: Registry };
+const registry = app[timelineTailKey] ??= { renderers: new Map(), listeners: new Set() };
 
 function subscribe(listener: () => void) {
   registry.listeners.add(listener);

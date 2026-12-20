@@ -13,11 +13,14 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-function classesIn(file: string): string[] {
+function hermesHazardsIn(file: string): string[] {
   const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.ES2022, true);
   const found: string[] = [];
   const visit = (node: ts.Node): void => {
-    if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) {
+    // A top-level key makes esbuild emit from[key2], bypassing Paseo's exact from[key] getter rewrite.
+    const shadowsInteropKey = ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) &&
+      node.name.text === "key" && ts.isVariableStatement(node.parent.parent) && node.parent.parent.parent === sf;
+    if (shadowsInteropKey || ts.isClassDeclaration(node) || ts.isClassExpression(node)) {
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
       found.push(`${path.relative(root, file)}:${line + 1}`);
     }
@@ -30,12 +33,12 @@ function classesIn(file: string): string[] {
 describe("Hermes compatibility", () => {
   // Hermes (React Native) has no `class` syntax, and Paseo compiles plugin client
   // bundles for es2020, so `class` would reach it. server/ runs in Node and may use it.
-  it("keeps `class` out of client and shared code; use defineClass", () => {
+  it("keeps classes and module-level key bindings out of the Hermes bundle", () => {
     const files = [
       ...sourceFiles(path.join(root, "client")),
       ...sourceFiles(path.join(root, "shared")),
       path.join(root, "index.client.tsx"),
     ];
-    expect(files.flatMap(classesIn)).toEqual([]);
+    expect(files.flatMap(hermesHazardsIn)).toEqual([]);
   }, 30_000); // Parsing every file takes ~5 s under a full parallel run, past vitest's 5 s default.
 });

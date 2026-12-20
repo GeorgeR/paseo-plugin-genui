@@ -417,6 +417,17 @@ const Parser = defineClass(
     property(object: Expr, optional: boolean): Expr {
       const name = this.ident("a property or method name after `.`");
       if (!this.isPunct("(")) return { type: "member", object, name: name.value, pos: name };
+      if (object.type === "ident" && object.name === "Array" && name.value === "from") {
+        const { args, named } = this.args();
+        if (args.some(arg => arg.type === "spread") || named.length || args.length < 1 || args.length > 2) {
+          throw new ParseError(name, "Array.from takes a source and an optional mapping function");
+        }
+        // Reuse map's callback validation, scope, and component keys.
+        const source: Expr = { type: "call", name: "Array.from", args: [args[0]], named: [], pos: name };
+        return args.length === 1 ? source : {
+          type: "method", object: source, name: "map", args: [args[1]], named: [], optional: false, pos: name,
+        };
+      }
       if (object.type === "ident" && Object.hasOwn(NAMESPACES, object.name)) {
         return { type: "call", name: NAMESPACES[object.name] + name.value, ...this.args(), pos: name };
       }

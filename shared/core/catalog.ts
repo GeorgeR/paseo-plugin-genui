@@ -715,6 +715,7 @@ export const FUNCTIONS = {
   parseInt: "parseInt(text, radix?) → a whole number, or null",
   parseFloat: "parseFloat(text) → a number, or null",
   "JSON.stringify": "JSON.stringify(value, null?, indent?) → JSON text",
+  "Array.from": "Array.from(source, mapper?) → list from a list, text or {length:n}; missing items are null",
   "Date.now": "Date.now() → milliseconds since 1970",
   Load: "Load(path): JSON/CSV/TSV/JSONL/text file, workspace-relative or in thread storage",
 } as const;

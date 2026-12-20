@@ -230,10 +230,15 @@ const Interpreter = defineClass(
       return error;
     },
 
-    expr(expr: Expr, scope: Scope | null): Value {
-      if (++this.steps > LIMITS.steps) {
-        throw new LimitError(expr.pos, `the UI needs more than ${LIMITS.steps} evaluation steps; simplify it`);
+    charge(count: number, pos: Pos): void {
+      this.steps += count;
+      if (this.steps > LIMITS.steps) {
+        throw new LimitError(pos, `the UI needs more than ${LIMITS.steps} evaluation steps; simplify it`);
       }
+    },
+
+    expr(expr: Expr, scope: Scope | null): Value {
+      this.charge(1, expr.pos);
       if (++this.depth > MAX_EVAL_DEPTH) throw new LimitError(expr.pos, "expressions are nested too deeply");
       const value = this.compute(expr, scope);
       this.depth--;
@@ -715,6 +720,27 @@ const Interpreter = defineClass(
           return finite(parseInt(toText(args[0] ?? null, posAt(0)), args.length > 1 ? numberAt(1) : 10));
         case "parseFloat":
           return finite(parseFloat(toText(args[0] ?? null, posAt(0))));
+        case "Array.from": {
+          const source = args[0];
+          if (isList(source)) return checkLength(source, call.pos);
+          if (typeof source === "string") {
+            const chars: string[] = [];
+            for (const char of source) {
+              chars.push(char);
+              checkLength(chars, call.pos);
+            }
+            this.charge(chars.length, call.pos);
+            return chars;
+          }
+          if (!isPlainObject(source)) throw new RuntimeError(posAt(0), "Array.from needs a list, text or {length: n}");
+          const object: PlainObject = source;
+          const length = object.length;
+          if (typeof length !== "number" || !Number.isInteger(length) || length < 0 || length > LIMITS.listLength) {
+            throw new RuntimeError(posAt(0), `Array.from length must be a whole number from 0 to ${LIMITS.listLength}`);
+          }
+          this.charge(length, call.pos);
+          return Array.from({ length }, (_, i) => Object.hasOwn(object, i) ? object[i] : null);
+        }
         case "JSON.stringify": {
           const indent = args[2] ?? null;
           if (indent !== null && typeof indent !== "number" && typeof indent !== "string") {

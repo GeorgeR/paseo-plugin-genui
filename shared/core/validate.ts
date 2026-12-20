@@ -63,6 +63,7 @@ const FUNCTION_ARITY: ReadonlyMap<string, Arity> = new Map(
     round: [1, 2], fmt: [1, 2], sum: [1, 1], min: [1, Infinity], max: [1, Infinity], abs: [1, 1], Load: [1, 1],
     keys: [1, 1], values: [1, 1], entries: [1, 1], floor: [1, 1], ceil: [1, 1], sqrt: [1, 1], pow: [2, 2],
     Number: [1, 1], String: [1, 1], parseInt: [1, 2], parseFloat: [1, 1], "JSON.stringify": [1, 3], "Date.now": [0, 0],
+    "Array.from": [1, 1], // The parser lowers the optional mapper to .map().
   } satisfies Record<FunctionName, Arity>),
 );
 

@@ -9,6 +9,13 @@ const PRELUDE = [
 ].join("\n");
 
 const CASES: Record<string, [source: string, expected: string]> = {
+  "Array.from octave indices": ["$octaves = 3\nArray.from({length:$octaves}, (_,i) => 2**i).join()", "1,2,4"],
+  "Array.from named mapper": ["f = (x,i) => x+i\nArray.from([2,4], f).join()", "2,5"],
+  "Array.from text": ['Array.from("a🌐b").length', "3"],
+  "Array.from missing values": ["JSON.stringify(Array.from({length:2}))", "[null,null]"],
+  "Array.from indexed values": ['Array.from({"0":"a",length:2}, x => x ?? "b").join("")', "ab"],
+  "Array.from empty": ["Array.from({length:0}).length", "0"],
+  "Array.from at limit": ["Array.from({length:1000}).length", "1000"],
   // list methods
   reduce: ["xs.reduce((t, x) => t + x.v, 0)", "4"],
   "reduce without a start": ["[1, 2, 3].reduce((a, b) => a + b)", "6"],
@@ -82,6 +89,27 @@ describe("JavaScript idioms in the UI language", () => {
       expect(roots[0].props.text).toBe(expected);
     });
   }
+
+  it.each(["1001", "1e12", "-1", "1.5", "null", '"3"'])("rejects invalid Array.from length %s", (length) => {
+    const { program } = compile(`Text(Array.from({length:${length}}).length)`);
+    expect(program).toBeDefined();
+    const result = evaluate(program!, initialState(program!));
+    expect(result.diagnostics[0].message).toMatch(/length|limited/);
+  });
+
+  it("validates the Array.from mapper like map", () => {
+    expect(compile("Text(Array.from([1], (x,i,j) => j))").diagnostics[0].message).toContain("at most 2");
+  });
+
+  it("charges generated items against the evaluation budget even without a mapper", () => {
+    const { program } = compile("Text(Array.from({length:1000}, () => Array.from({length:1000})).length)");
+    expect(evaluate(program!, initialState(program!)).diagnostics[0].message).toContain("evaluation steps");
+  });
+
+  it("bounds text input by Unicode code points", () => {
+    const { program } = compile('Text(Array.from("🌐".repeat(1001)).length)');
+    expect(evaluate(program!, initialState(program!)).diagnostics[0].message).toContain("limited to 1000");
+  });
 
   it("explains what a block body cannot hold", () => {
     const { diagnostics } = compile("Text([1].map(x => { if (x) return 1 }).join())");
